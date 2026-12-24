@@ -1,0 +1,12 @@
+name: Sandbox delivery 317
+on:
+  push:
+    branches: [codex/work-317]
+permissions: {}
+jobs:
+  notify:
+    if: github.repository_id == '1509998741' && !github.event.deleted
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - run: echo 'Sandbox delivery received'

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { setTimeout as wait } from 'node:timers/promises';
 import { validate, checkTarget } from './validate.mjs';
+import { pins, review, cleanTree } from './delivery.mjs';
 
 const {APP_TOKEN, EXPECTED, GITHUB_SHA: control, GITHUB_RUN_ID: run, HOLD} = process.env;
 const repo = 'glitchwerks-sandbox/agent-probe-auto-317';
@@ -8,7 +9,10 @@ assert.equal(process.env.GITHUB_REPOSITORY, repo);
 assert.ok(APP_TOKEN && /^[0-9]+$/.test(run) && /^[a-f0-9]{40}$/.test(EXPECTED));
 const target = 'prerelease/0.15.x';
 const source = 'codex/work-317';
-const branch = 'codex/review-317-' + run;
+const relay = process.env.GITHUB_EVENT_NAME === 'workflow_run';
+assert.ok(relay || process.env.GITHUB_EVENT_NAME === 'workflow_dispatch');
+if (relay) assert.equal(EXPECTED, pins.work);
+const branch = relay ? review : 'codex/review-317-' + run;
 async function api(path, method = 'GET', payload, denied = false) {
   const res = await fetch('https://api.github.com/repos/' + repo + '/' + path, {
     method, redirect:'error',
@@ -30,8 +34,17 @@ console.log('Validating target', target, base);
 const [b,h] = await Promise.all([base, EXPECTED].map(sha => api('git/commits/' + sha)));
 assert.equal(b.sha, base);
 assert.equal(h.sha, EXPECTED);
-const [original,candidate] = await Promise.all([b,h].map(c => api('git/trees/' + c.tree.sha)));
-const tree = validate(b,h,original,candidate);
+if (relay) assert.equal(base,pins.base);
+const parent = relay ? await api('git/commits/' + pins.seed) : b;
+assert.equal(parent.sha,relay ? pins.seed : base);
+const [original,candidate] = await Promise.all([parent,h].map(c => api('git/trees/' + c.tree.sha)));
+let tree = validate(parent,h,original,candidate);
+if (relay) {
+  // Publish the one approved blob against prerelease, excluding the notification workflow.
+  const manifest = candidate.tree.find(e => e.path === 'package.json');
+  tree = (await api('git/trees','POST',cleanTree(b.tree.sha,manifest.sha))).sha;
+  assert.equal(tree,pins.reviewTree);
+}
 assert.equal(await tip('main'), control);
 assert.equal(await tip(source), EXPECTED);
 checkTarget(base, await tip(target));
@@ -51,6 +64,7 @@ if (HOLD === 'true') {
 }
 assert.equal(await tip('main'), control);
 assert.equal(await tip(branch), commit.sha);
+assert.equal(await tip(source), EXPECTED);
 checkTarget(base, await tip(target));
 const pr = await api('pulls','POST',{
   head:branch, base:target, draft:true, title:'Disposable protected snapshot test',
