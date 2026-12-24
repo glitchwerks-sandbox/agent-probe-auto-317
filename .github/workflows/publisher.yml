@@ -14,7 +14,7 @@ permissions: {}
 concurrency: sandbox-publisher
 jobs:
   publish:
-    if: github.repository_id == '1504962682' && github.ref == 'refs/heads/main' && github.actor_id == '8533906' && github.triggering_actor == 'cbeaulieu-gt'
+    if: github.repository_id == '1509998741' && github.ref == 'refs/heads/main' && github.actor_id == '8533906' && github.triggering_actor == 'cbeaulieu-gt'
     runs-on: ubuntu-latest
     timeout-minutes: 6
     permissions:
