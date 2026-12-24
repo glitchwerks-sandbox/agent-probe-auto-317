@@ -35,3 +35,16 @@ test('refuse a moving target', () => {
   checkTarget('a','a');
   assert.throws(() => checkTarget('a','b'), /target moved/);
 });
+
+import { readFileSync } from 'node:fs';
+test('publisher stays in the automatic replication sandbox', () => {
+  const file = p => readFileSync(new URL(p, import.meta.url), 'utf8');
+  const workflow = file('.github/workflows/publisher.yml');
+  assert.ok(workflow.includes("github.repository_id == '1509998741'"));
+  assert.ok(workflow.includes("github.ref == 'refs/heads/main'"));
+  const publisher = file('publish.mjs');
+  assert.ok(publisher.includes("const repo = 'glitchwerks-sandbox/agent-probe-auto-317'"));
+  assert.ok(publisher.includes('assert.equal(process.env.GITHUB_REPOSITORY, repo)'));
+  assert.ok(publisher.includes("const source = 'codex/work-317'"));
+  assert.ok(publisher.includes("const target = 'prerelease/0.15.x'"));
+});
