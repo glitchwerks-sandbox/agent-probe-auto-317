@@ -51,3 +51,10 @@ test('publisher uses only trusted control code and mints after validation',()=>{
   assert.ok(text.indexOf('node inspect.mjs') < text.indexOf('uses: actions/create-github-app-token'));
   for(const [,sha] of text.matchAll(/uses: .*@(\S+)/g)) assert.match(sha,/^[0-9a-f]{40}$/);
 });
+
+test('reject replay of the gateway-only delivery after rotating to Cloud',()=>{
+  const previous=event();
+  previous.workflow_run.head_sha='d9a96c866610873cc5ddb23fbfb51312f38a4b31';
+  assert.throws(()=>checkDelivery(previous,workflow));
+  assert.throws(()=>cleanTree('base','81e5a3aba13ef982c192eac4cbfbac6545b848c5'));
+});

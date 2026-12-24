@@ -5,9 +5,9 @@ export const pins = Object.freeze({
   "base": "ca5f77ecdd90bf5befade869ebbf807f70725b24",
   "signal": "5e8c2c42467c0dbe29bdfee69797ab4da5eead10",
   "seed": "d61f504a2941c8f5f529d142c93af0bb466f7138",
-  "work": "d9a96c866610873cc5ddb23fbfb51312f38a4b31",
-  "manifest": "81e5a3aba13ef982c192eac4cbfbac6545b848c5",
-  "reviewTree": "6699b3e02a72884d9aff1e93082eea9946b54983"
+  "work": "2d79d40f180d527cb54528d22c4d8b7d41454f94",
+  "manifest": "eb98dce6aeeb3579fd07a2ddcedbc9825bfed0a6",
+  "reviewTree": "1941ccb1c91da971e5161d05fcc16ecdc17b7009"
 });
 export const review = 'codex/review-317-' + pins.work;
 export const repo = 'glitchwerks-sandbox/agent-probe-auto-317';
