@@ -31,7 +31,7 @@ try {
   const signal = git(['hash-object','-w','--path='+path,path]);
   const seed = change(base,path,signal,'test: seed trusted delivery notification for 317');
   const original = git(['show',base+':package.json']);
-  const text = original.replace('VS Code multi-root workspaces."','VS Code multi-root workspaces. (workflow_run sandbox 317)"');
+  const text = original.replace('VS Code multi-root workspaces."','VS Code multi-root workspaces. (desktop-off Cloud sandbox 317)"');
   assert.notEqual(text,original);
   const manifest = git(['hash-object','-w','--stdin'],text+'\n');
   const work = change(seed.commit,'package.json',manifest,'test: deliver pinned sandbox fixture 317');

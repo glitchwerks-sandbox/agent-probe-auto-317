@@ -10,7 +10,7 @@ Only the isolated PR runners should run candidate code. Close the publisher draf
 
 Run `node --test test.mjs relay.test.mjs publisher.test.mjs` from a trusted checkout of main with Node 22 or newer. With the prerelease history fetched, run `node fixture.mjs` locally to reproduce the pinned objects in `delivery.mjs`. The builder only writes local Git objects.
 
-The maintainer seeds `codex/work-317` at the pinned prerelease commit plus the exact notification workflow from main. Only the fixed manifest commit can pass. A push starts `.github/workflows/delivery.yml`, which requests no permissions and executes no repository code. The seed alone must never publish.
+The maintainer seeds `codex/work-317` at the pinned prerelease commit plus the exact notification workflow from main. The current pins cover the scheduled Cloud test via Gitolite Smart HTTPS. The previous gateway-only commit is rejected. Only the fixed manifest commit can pass. A push starts `.github/workflows/delivery.yml`, which requests no permissions and executes no repository code. The seed alone must never publish.
 
 The completed notification starts `.github/workflows/relay.yml` on protected main. Its read-only job validates the triggering run, seed, unchanged refs and approved manifest. Only after success can a separate job request an App token. Restrict temporary federation to this repository, relay path, main, exact control SHA, maintainer actor ID and `workflow_run`. Keep manual dispatch outside that policy.
 
